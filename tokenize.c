@@ -30,7 +30,7 @@ is read.
  @return Number of tokens found, or -1 if a quote was not closed.
  */
 
-int tokenize(char *line, char *tokens[]) {
+int tokenize(char *line, char *tokens[], int max_tokens) {
 
 	enum state current_state = OUTSIDE_WORD;
 	char *start = NULL;

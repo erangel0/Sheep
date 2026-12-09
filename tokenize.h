@@ -4,8 +4,8 @@
 
 extern char PIPE_TOKEN[];
 
-int tokenize(char *line,
-			 char *tokens[]); // Declaration of the tokenize function, and tells
+int tokenize(char *line, char *tokens[],
+			 int max_tokens); // Declaration of the tokenize function, and tells
 							  // the other files this function exists.
 
 #endif // end of the "if" block.

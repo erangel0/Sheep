@@ -160,6 +160,12 @@ char *sheep_read_line(void) {
 		// Read a character
 		c = getchar();
 
+		// If we hit EOF at the start of the line, return NULL.
+		if (c == EOF && position == 0) {
+			free(buffer);
+			return NULL;
+		}
+
 		// If we hit EOF, replace it with a null character and return.
 		if (c == EOF || c == '\n') {
 			buffer[position] = '\0';
@@ -220,6 +226,10 @@ void sheep_loop(void) {
 	do {
 		printf(">");
 		line = sheep_read_line();
+		if (line == NULL) {
+			printf("\n");
+			break; // EOF reached, exit the loop
+		}
 		args = sheep_split_line(line);
 		status = sheep_execute(args);
 
