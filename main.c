@@ -207,10 +207,13 @@ char **sheep_split_line(char *line) {
 	}
 
 	// Splits 'line' into tokens
-	int token_count = tokenize(line, tokens);
+	int token_count = tokenize(line, tokens, SHEEP_TOK_BUFSIZE);
 	if (token_count == -1) {
 		fprintf(stderr, "sheep: unmatched quote\n");
 		tokens[0] = NULL; // treat as empty command
+	} else if (token_count == -2) {
+		fprintf(stderr, "sheep: too many arguments\n");
+		tokens[0] = NULL;
 	}
 	return tokens;
 }

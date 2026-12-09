@@ -1,22 +1,9 @@
 #include "tokenize.h"
 #include <stdbool.h>
 #include <stddef.h>
-#include <string.h>
-
 char PIPE_TOKEN[] = "|";
 
 enum state { OUTSIDE_WORD, IN_WORD, IN_QUOTES, IN_SINGLE_QUOTES };
-
-static void finish_token(char *start, char *write, bool was_quoted,
-						 char *tokens[], int *position) {
-	*write = '\0';
-	if (!was_quoted && strcmp(start, "|") == 0) {
-		tokens[*position] = PIPE_TOKEN; // real pipe
-	} else {
-		tokens[*position] = start; // ordinary token
-	}
-	(*position)++;
-}
 
 /**
 * Splits 'line' into tokens.
@@ -37,7 +24,6 @@ int tokenize(char *line, char *tokens[], int max_tokens) {
 	char *current = line;
 	char *write = NULL;
 	int position = 0;
-	bool was_quoted = false;
 
 	while (*current != '\0') // Until we reach the end of the string
 	{
@@ -52,13 +38,17 @@ int tokenize(char *line, char *tokens[], int max_tokens) {
 				write = current;
 				current_state = IN_QUOTES;
 				current++;
-				was_quoted = true;
 			} else if (*current == '\'') {
 				start = current;
 				write = current;
 				current_state = IN_SINGLE_QUOTES;
 				current++;
-				was_quoted = true;
+			} else if (*current == '|') {
+				if (position >= max_tokens - 1) {
+					return -2; // too many tokens
+				}
+				tokens[position++] = PIPE_TOKEN;
+				current++;
 			} else {
 				start = current; // start points to the beginning of the token.
 				write = current;
@@ -66,15 +56,29 @@ int tokenize(char *line, char *tokens[], int max_tokens) {
 				current_state = IN_WORD;
 				current++;
 				write++;
-				was_quoted = false;
 			}
 			break;
 
 		case IN_WORD: // inside a token, not in quotes.
 			if (*current == ' ' || *current == '\t') {
-				finish_token(start, write, was_quoted, tokens, &position);
+				if (position >= max_tokens - 1) {
+					return -2;
+				}
+				*write = '\0';
+				tokens[position++] = start;
 				current_state = OUTSIDE_WORD;
 				current++;
+			} else if (*current == '|') {
+				if (position >= max_tokens - 2) {
+					return -2;
+				}
+
+				*write = '\0';
+				tokens[position++] = start;
+				tokens[position++] = PIPE_TOKEN;
+				current_state = OUTSIDE_WORD;
+				current++;
+
 			} else if (*current == '"') {
 				current_state = IN_QUOTES;
 				current++;
@@ -119,7 +123,12 @@ int tokenize(char *line, char *tokens[], int max_tokens) {
 	}
 
 	if (current_state == IN_WORD) {
-		finish_token(start, write, was_quoted, tokens, &position);
+		if (position >= max_tokens - 1) {
+			return -2;
+		}
+		*write = '\0';
+		tokens[position++] = start;
+
 	} else if (current_state == IN_QUOTES ||
 			   current_state ==
 				   IN_SINGLE_QUOTES) // Closing quote was not found.
