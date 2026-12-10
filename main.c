@@ -75,7 +75,7 @@ int sheep_exit(char **args) {
  */
 int sheep_launch(char **args) {
 	pid_t pid;
-	int status;
+	int status = 0;
 
 	pid = fork();
 	if (pid == 0) {
