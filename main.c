@@ -91,9 +91,8 @@ int sheep_launch(char **args) {
 		// Parent process
 		do {
 			waitpid(pid, &status, WUNTRACED);
-		} while (!WIFEXITED(status) &&
-				 !WIFSIGNALED(status)); // Wait until the child has exited or
-										// was terminated by a signal.
+			// Wait until the child has exited or is terminated by a signal.
+		} while (!WIFEXITED(status) && !WIFSIGNALED(status));
 	}
 
 	return 1;
@@ -142,7 +141,7 @@ int sheep_execute(char **args) {
 #define SHEEP_RL_BUFSIZE 1024
 /**
  @brief Read a line of input from stdin.
- @return The line from stdin.
+ @return The line from stdin and returns NULL at the end of input.
  */
 char *sheep_read_line(void) {
 	int bufsize = SHEEP_RL_BUFSIZE;

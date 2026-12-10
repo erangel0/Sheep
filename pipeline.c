@@ -13,7 +13,6 @@
  @param num_commands Output: number of commands found (0 on error).
  @return Array of pointers to the start of each command.
  */
-
 char ***split_by_pipes(char **tokens, int *num_commands) {
 	char ***commands = malloc(MAX_COMMANDS * sizeof(char **));
 	if (!commands) {
@@ -46,7 +45,6 @@ char ***split_by_pipes(char **tokens, int *num_commands) {
  @param num_commands Number of commands in the pipeline.
  @return Always returns 1, to continue executing.
  */
-
 int sheep_execute_pipeline(char ***commands, int num_commands) {
 	// Validate first: no empty segments
 	for (int i = 0; i < num_commands; i++) {
@@ -58,8 +56,7 @@ int sheep_execute_pipeline(char ***commands, int num_commands) {
 
 	pid_t pids[MAX_COMMANDS];
 	int launched = 0;
-	int prev_read =
-		-1; // file descriptor for the read end of the previous pipe.
+	int prev_read = -1; // file descriptor for the read end of the previous pipe.
 	int pipefd[2];
 
 	for (int i = 0; i < num_commands; i++) {
@@ -71,25 +68,21 @@ int sheep_execute_pipeline(char ***commands, int num_commands) {
 		}
 
 		pid_t pid = fork();
-		if (pid == 0) // Child process successfully created.
-		{
+		if (pid == 0) { // Child process
 			// Child: wire up stdin/stdout, close every pipe fd, then exec
 			if (prev_read != -1) {
-				dup2(prev_read, STDIN_FILENO); // redirect stdin to read end of
-											   // previous pipe.
+				dup2(prev_read, STDIN_FILENO); // redirect stdin to read end of previous pipe.
 				close(prev_read);
 			}
 			if (!last) {
-				dup2(pipefd[1], STDOUT_FILENO); // redirect stdout to write end
-												// of current pipe.
+				dup2(pipefd[1], STDOUT_FILENO); // redirect stdout to write end of current pipe.
 				close(pipefd[0]);
 				close(pipefd[1]);
 			}
 			execvp(commands[i][0], commands[i]);
 			perror("sheep");
 			_exit(EXIT_FAILURE);
-		} else if (pid < 0) // fork failed
-		{
+		} else if (pid < 0) { // fork failed
 			perror("sheep: fork");
 			if (!last) {
 				close(pipefd[0]);
@@ -110,8 +103,7 @@ int sheep_execute_pipeline(char ***commands, int num_commands) {
 		}
 	}
 
-	if (prev_read !=
-		-1) // close the last read end of the pipe if it is still open.
+	if (prev_read != -1) // close the last read end of the pipe if it is still open.
 		close(prev_read);
 	for (int i = 0; i < launched; i++) {
 		waitpid(pids[i], NULL, 0);

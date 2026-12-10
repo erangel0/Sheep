@@ -1,5 +1,4 @@
 #include "tokenize.h"
-#include <stdbool.h>
 #include <stddef.h>
 char PIPE_TOKEN[] = "|";
 
@@ -11,10 +10,13 @@ enum state { OUTSIDE_WORD, IN_WORD, IN_QUOTES, IN_SINGLE_QUOTES };
 * tokens are rewritten in place.
 * write will always be <= current, so a character won't be overwritten before it
 is read.
+* an unquoted pipe character '|' becomes PIPE_TOKEN.
 *
  @param line Null-terminated command line to split into tokens.
  @param tokens output array: filled with pointer to each token.
- @return Number of tokens found, or -1 if a quote was not closed.
+ @param max_tokens Capacity of the tokens array.
+ @return Number of tokens found, or -1 for an unclosed quote, or -2 for too many
+tokens.
  */
 
 int tokenize(char *line, char *tokens[], int max_tokens) {
@@ -92,7 +94,7 @@ int tokenize(char *line, char *tokens[], int max_tokens) {
 			}
 			break;
 
-		case IN_QUOTES: // inside double quotes, which can contain spaces.
+		case IN_QUOTES: // Tokens allowed to contain spaces.
 			if (*current == '"') {
 				current_state = IN_WORD;
 				current++;
@@ -105,8 +107,7 @@ int tokenize(char *line, char *tokens[], int max_tokens) {
 			}
 			break;
 
-		case IN_SINGLE_QUOTES: // inside single quotes, characters are taken
-							   // literally.
+		case IN_SINGLE_QUOTES: // Characters are taken literally.
 
 			if (*current == '\'') {
 				current_state = IN_WORD;
@@ -130,8 +131,7 @@ int tokenize(char *line, char *tokens[], int max_tokens) {
 		tokens[position++] = start;
 
 	} else if (current_state == IN_QUOTES ||
-			   current_state ==
-				   IN_SINGLE_QUOTES) // Closing quote was not found.
+			   current_state == IN_SINGLE_QUOTES) // Closing quote was not found.
 	{
 		return -1;
 	}
